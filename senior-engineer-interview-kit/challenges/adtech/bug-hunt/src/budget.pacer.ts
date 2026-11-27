@@ -50,7 +50,10 @@ export class BudgetPacer {
       }
 
       this.resetIfNewDay(campaign, event.occurredAt);
-      return campaign.active && campaign.spentTodayMinor + event.costMinor <= campaign.dailyBudgetMinor;
+      const allowEvent = campaign.active && campaign.spentTodayMinor + event.costMinor <= campaign.dailyBudgetMinor;
+      campaign.spentTodayMinor += event.costMinor;
+      this.repository.saveCampaign(campaign)
+      return allowEvent
     });
 
     return events.map((event) => {
